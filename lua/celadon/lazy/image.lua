@@ -41,25 +41,15 @@ return {
 			editor_only_render_when_focused = false, -- auto show/hide images when the editor gains/looses focus
 			tmux_show_only_in_active_window = false, -- auto show/hide images in the correct Tmux window (needs visual-activity off)
 			hijack_file_patterns = { "*.png", "*.jpg", "*.jpeg", "*.gif", "*.webp", "*.avif" }, -- render image files as images when opened
+		})
 
-			-- Auto refresh on save
-			vim.api.nvim_create_autocmd("BufWritePost", {
-				pattern = { "*.png", "*.jpg", "*.jpeg", "*.gif" },
-				callback = function()
-					image.clear()
-					image.display()
-				end,
-			}),
-
-			-- Auto refresh if file changes on disk
-			vim.api.nvim_create_autocmd("FileChangedShellPost", {
-				pattern = {"*.png", "*.jpg", "*.jpeg", "*.gif"},
-				callback = function()
-					print('file changed')
-					require("image").clear()
-					require("image").display()
-				end,
-			})
+		-- Auto refresh on save or if file changes on disk
+		vim.api.nvim_create_autocmd({ "BufWritePost", "FileChangedShellPost" }, {
+			pattern = { "*.png", "*.jpg", "*.jpeg", "*.gif" },
+			callback = function()
+				require("image").clear()
+				require("image").display()
+			end,
 		})
 	end,
 }
