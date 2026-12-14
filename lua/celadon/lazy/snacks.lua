@@ -37,16 +37,27 @@ return {
 			}
 
 		},
-		-- image = {
-		-- 	enabled = true,
-		-- 	backend = "kitty",
-		-- 	-- Whether to show images inline in the editor
-		-- 	inline = false,
-		-- 	-- Clear images when switching buffers
-		-- 	clear_on_buf_leave = true,
-		-- 	-- File patterns to enable image preview for
-		-- 	pattern = "*.png,*.jpg,*.jpeg,*.gif,*.webp",
-		-- }
+		image = {
+			enabled = true,
+			math = {
+				enabled = true,
+				latex = {
+					font_size = "Large",
+					packages = { "amsmath", "amssymb", "amsfonts", "amscd", "mathtools" },
+					tpl = [[
+\documentclass[preview,border=0pt,varwidth,12pt]{standalone}
+\usepackage{${packages}}
+\usepackage{xcolor}
+\begin{document}
+\color{white}
+${header}
+{ \${font_size} \selectfont
+  \color{white}
+${content}}
+\end{document}]],
+				},
+			},
+		},
 	},
 	keys = {
 		-- Top Pickers & Explorer
@@ -101,7 +112,7 @@ return {
 		-- LSP
 		{ "gd", function() Snacks.picker.lsp_definitions() end, desc = "Goto Definition" },
 		{ "gD", function() Snacks.picker.lsp_declarations() end, desc = "Goto Declaration" },
-		{ "gr", function() Snacks.picker.lsp_references() end, nowait = true, desc = "References" },
+		{ "grr", function() Snacks.picker.lsp_references() end, desc = "References" },
 		{ "gI", function() Snacks.picker.lsp_implementations() end, desc = "Goto Implementation" },
 		{ "gy", function() Snacks.picker.lsp_type_definitions() end, desc = "Goto T[y]pe Definition" },
 		{ "<leader>ss", function() Snacks.picker.lsp_symbols() end, desc = "LSP Symbols" },

@@ -1,24 +1,17 @@
 return {
 	"neovim/nvim-lspconfig",
+	event = { "BufReadPre", "BufNewFile" },
+	cmd = { "Mason", "LspInfo" },
 	dependencies = {
-		"stevearc/conform.nvim",
 		"williamboman/mason.nvim",
 		"williamboman/mason-lspconfig.nvim",
 		"hrsh7th/cmp-nvim-lsp",
 		"hrsh7th/cmp-buffer",
-		"hrsh7th/cmp-path",
-		"hrsh7th/cmp-cmdline",
 		"hrsh7th/nvim-cmp",
-		"L3MON4D3/LuaSnip",
-		"saadparwaiz1/cmp_luasnip",
 		"j-hui/fidget.nvim",
 		"rafamadriz/friendly-snippets",
 	},
 	config = function()
-		require("conform").setup({
-			formatters_by_ft = {
-			}
-		})
 		local cmp = require('cmp')
 		local cmp_lsp = require("cmp_nvim_lsp")
 		local capabilities = vim.tbl_deep_extend(
@@ -27,6 +20,7 @@ return {
 			vim.lsp.protocol.make_client_capabilities(),
 			cmp_lsp.default_capabilities())
 
+<<<<<<< HEAD
         require("fidget").setup({
 			progress = {
 				ignore = { "ltex_plus" },
@@ -55,46 +49,43 @@ return {
 				--                     capabilities = capabilities
 				--                 }
 				--             end,
+=======
+		require("fidget").setup({})
 
+		-- nvim 0.11 style: settings go through vim.lsp.config, mason-lspconfig
+		-- then calls vim.lsp.enable for every installed server
+		vim.lsp.config("*", { capabilities = capabilities })
+
+		vim.lsp.config("lua_ls", {
+			settings = {
+				Lua = {
+					runtime = { version = "LuaJIT" },
+					diagnostics = {
+						globals = { "vim", "bit", "it", "describe", "before_each", "after_each" },
+					},
+					workspace = {
+						checkThirdParty = false,
+					},
+				},
+			},
+		})
+
+		vim.lsp.config("pyright", {
+			settings = {
+				python = {
+					pythonPath = "/work/pi_vvarma_umassd_edu/vupadhyaya_umassd_edu/.conda/envs/igwn/bin/python",
+					analysis = {
+						autoSearchPaths = true,
+						diagnosticMode = "workspace",
+						useLibraryCodeForTypes = true,
+						typeCheckingMode = "basic",
+					},
+				},
+			},
+		})
 		require("mason").setup()
 		require("mason-lspconfig").setup({
 			ensure_installed = { "lua_ls", "pyright", "bashls", "clangd", "rust_analyzer" },
-			handlers = {
-				["lua_ls"] = function()
-					require("lspconfig").lua_ls.setup({
-						capabilities = capabilities,
-						settings = {
-							Lua = {
-								runtime = { version = "LuaJIT" },
-								diagnostics = {
-									globals = { "vim", "bit", "it", "describe", "before_each", "after_each" },
-								},
-								workspace = {
-									checkThirdParty = false,
-								},
-							},
-						},
-					})
-				end,
-				["pyright"] = function()
-					require("lspconfig").pyright.setup({
-						capabilities = capabilities,
-						settings = {
-							python = {
-								-- pythonPath = "/work/pi_vvarma_umassd_edu/vupadhyaya_umassd_edu/.conda/envs/igwn/bin/python",
-								pythonPath = "/home/varenya27/miniconda3/envs/igwn/bin/python",
-
-								analysis = {
-									autoSearchPaths = true,
-									diagnosticMode = "workspace",
-									useLibraryCodeForTypes = true,
-									typeCheckingMode = "basic",
-								},
-							},
-						},
-					})
-				end,
-			},
 		})
 
 		local cmp_select = { behavior = cmp.SelectBehavior.Select }
@@ -126,7 +117,6 @@ return {
 				end, { "i", "s" }),
 			}),
 			sources = cmp.config.sources({
-				{ name = "copilot", group_index = 2 },
 				{ name = 'nvim_lsp' },
 				{ name = 'luasnip' },
 			}, {
@@ -139,7 +129,7 @@ return {
 				focusable = false,
 				style = "minimal",
 				border = "rounded",
-				source = "always",
+				source = true,
 				header = "",
 				prefix = "",
 			},
