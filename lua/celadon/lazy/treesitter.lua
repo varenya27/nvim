@@ -29,7 +29,7 @@ return {
 				-- `false` will disable the whole extension
 				enable = true,
 				disable = function(lang, buf)
-					if lang == "html" then
+					if lang == "html" or lang == "latex" then
 						print("disabled")
 						return true
 					end

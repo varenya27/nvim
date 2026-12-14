@@ -12,6 +12,7 @@ return {
 		"L3MON4D3/LuaSnip",
 		"saadparwaiz1/cmp_luasnip",
 		"j-hui/fidget.nvim",
+		"rafamadriz/friendly-snippets",
 	},
 	config = function()
 		require("conform").setup({
@@ -26,7 +27,18 @@ return {
 			vim.lsp.protocol.make_client_capabilities(),
 			cmp_lsp.default_capabilities())
 
-        require("fidget").setup({})
+        require("fidget").setup({
+			progress = {
+				ignore = { "ltex_plus" },
+			},
+		})
+
+		local luasnip = require("luasnip")
+		luasnip.config.setup({ enable_autosnippets = true })
+		require("luasnip.loaders.from_lua").lazy_load({
+			paths = vim.fn.stdpath("config") .. "/lua/celadon/snippets"
+		})
+		require("luasnip.loaders.from_vscode").lazy_load()
 				--     require("mason").setup()
 				--     require("mason-lspconfig").setup({
 				--         ensure_installed = {
@@ -69,7 +81,9 @@ return {
 						capabilities = capabilities,
 						settings = {
 							python = {
-								pythonPath = "/work/pi_vvarma_umassd_edu/vupadhyaya_umassd_edu/.conda/envs/igwn/bin/python",
+								-- pythonPath = "/work/pi_vvarma_umassd_edu/vupadhyaya_umassd_edu/.conda/envs/igwn/bin/python",
+								pythonPath = "/home/varenya27/miniconda3/envs/igwn/bin/python",
+
 								analysis = {
 									autoSearchPaths = true,
 									diagnosticMode = "workspace",
@@ -86,15 +100,35 @@ return {
 		local cmp_select = { behavior = cmp.SelectBehavior.Select }
 
 		cmp.setup({
+			snippet = {
+				expand = function(args)
+					luasnip.lsp_expand(args.body)
+				end,
+			},
 			mapping = cmp.mapping.preset.insert({
 				['<C-p>'] = cmp.mapping.select_prev_item(cmp_select),
 				['<C-n>'] = cmp.mapping.select_next_item(cmp_select),
 				['<CR>'] = cmp.mapping.confirm({ select = true }),
 				["<C-Space>"] = cmp.mapping.complete(),
+				["<Tab>"] = cmp.mapping(function(fallback)
+					if luasnip.expand_or_jumpable() then
+						luasnip.expand_or_jump()
+					else
+						fallback()
+					end
+				end, { "i", "s" }),
+				["<S-Tab>"] = cmp.mapping(function(fallback)
+					if luasnip.jumpable(-1) then
+						luasnip.jump(-1)
+					else
+						fallback()
+					end
+				end, { "i", "s" }),
 			}),
 			sources = cmp.config.sources({
 				{ name = "copilot", group_index = 2 },
 				{ name = 'nvim_lsp' },
+				{ name = 'luasnip' },
 			}, {
 					{ name = 'buffer' },
 				})
